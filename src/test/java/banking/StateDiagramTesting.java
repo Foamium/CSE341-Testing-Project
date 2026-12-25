@@ -1,4 +1,5 @@
-import org.example.Account;
+package banking;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,7 @@ public class StateDiagramTesting {
         account = new Account("AN_01", 0, "Unverified");
     }
 
-    @Test  /// TR1 -> TR3 -> TR5 -> TR4
+    @Test  // TR1 -> TR3 -> TR5 -> TR4
     void stateCoverage(){
         assertEquals("Unverified", account.getStatus());
 
@@ -32,7 +33,7 @@ public class StateDiagramTesting {
         assertEquals("Closed", account.getStatus());
     }
 
-    @Test /// TR1 -> TR3 -> TR5 -> TR4
+    @Test // TR1 -> TR3 -> TR5 -> TR4
     void eventCoverage1(){
         assertEquals("Unverified", account.getStatus());
 
@@ -49,7 +50,7 @@ public class StateDiagramTesting {
         assertEquals("Closed", account.getStatus());
     }
 
-    @Test /// TR2
+    @Test // TR2
     void eventCoverage2(){
         assertEquals("Unverified", account.getStatus());
 
@@ -57,7 +58,7 @@ public class StateDiagramTesting {
         assertEquals("Closed", account.getStatus());
     }
 
-    @Test /// TR1 -> TR3 -> TR5 -> TR4
+    @Test // TR1 -> TR3 -> TR5 -> TR4
     void transitionCoverage1(){
         assertEquals("Unverified", account.getStatus());
 
@@ -74,7 +75,7 @@ public class StateDiagramTesting {
         assertEquals("Closed", account.getStatus());
     }
 
-    @Test /// TR1 -> TR3 -> TR6
+    @Test // TR1 -> TR3 -> TR6
     void transitionCoverage2(){
         assertEquals("Unverified", account.getStatus());
 
@@ -88,7 +89,7 @@ public class StateDiagramTesting {
         assertEquals("Closed", account.getStatus());
     }
 
-    @Test /// TR2
+    @Test // TR2
     void transitionCoverage3(){
         assertEquals("Unverified", account.getStatus());
 

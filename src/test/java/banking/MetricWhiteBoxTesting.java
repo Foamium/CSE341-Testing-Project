@@ -1,4 +1,5 @@
-import org.example.TransactionProcessor;
+package banking;
+
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
