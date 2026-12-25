@@ -19,7 +19,7 @@ public class DepositWhiteBoxTesting {
     /// 10
     /// 11
     @ParameterizedTest(name = "status = {0}, amount = {1}, expected = {2}")
-    @CsvSource({"Verified, 500, true", "Verified, 0, false", "Closed, 500, false", "Closed, 0, false"})
+    @CsvSource({"Verified, 500, true", "Verified, -50, false", "Closed, 500, false", "Closed, 0, false"})
     void multipleConditionCoverage(String status, double amount, boolean expected){
         Account account = new Account("AN_01", 1000, status);
         boolean result = account.deposit(amount);

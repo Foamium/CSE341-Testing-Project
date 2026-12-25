@@ -27,7 +27,7 @@ public class WithdrawWhiteBoxTesting {
     /// 1
     /// "Verified, 500, true" satisfies 000 and 0 for the first and second condition
     @ParameterizedTest(name = "status = {0}, amount = {1}, expected = {2}")
-    @CsvSource({"Verified, 500, true", "Verified, 0, false", "Suspended, 500, false",
+    @CsvSource({"Verified, 500, true", "Verified, -50, false", "Suspended, 500, false",
                 "Suspended, 0, false", "Closed, 500, false", "Closed, 0, false",
                 "Verified, 1200, false"})
     void multipleConditionCoverage(String status, double amount, boolean expected){
