@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Admin Approval & Account Management</title>
+    <style>
+        body {
+          font-family: system-ui, -apple-system, sans-serif;
+          background: #f4f6f8;
+          padding: 36px 20px;
+          display: flex;
+          justify-content: center;
+        }
+        .container {
+          background: #ffffff;
+          border: 1px solid #d0d7de;
+          border-radius: 12px;
+          padding: 24px;
+          width: 820px;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        }
+        h2 { margin-top: 0; }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 12px;
+        }
+        th, td {
+          text-align: left;
+          padding: 10px 12px;
+          border-bottom: 1px solid #eaeef2;
+        }
+        th { background: #f6f8fa; font-size: 0.9rem; }
+        .badge {
+          padding: 4px 10px;
+          border-radius: 999px;
+          font-weight: 600;
+          font-size: 0.85rem;
+        }
+        .Verified   { background: #dafbe1; color: #1a7f37; }
+        .Suspended  { background: #fff8c5; color: #9a6700; }
+        .Closed     { background: #ffebe9; color: #cf222e; }
+        .Unverified { background: #eaeef2; color: #57606a; }
+        .actions { display: flex; gap: 6px; }
+        button {
+          padding: 6px 10px;
+          border: none;
+          border-radius: 6px;
+          font-weight: 600;
+          font-size: 0.82rem;
+          cursor: pointer;
+          color: #fff;
+        }
+        .btn-verify  { background: #1a7f37; }
+        .btn-suspend { background: #9a6700; }
+        .btn-close   { background: #cf222e; }
+        .btn-appeal  { background: #0969da; }
+        #admin-alert {
+          margin-top: 16px;
+          padding: 10px 12px;
+          border-radius: 6px;
+          font-size: 0.9rem;
+          display: none;
+        }
+        .msg-success { background: #dafbe1; color: #1a7f37; border: 1px solid #4ac26b; }
+        .msg-error   { background: #ffebe9; color: #cf222e; border: 1px solid #ff8182; }
+        .audit-box {
+          margin-top: 20px;
+          background: #f6f8fa;
+          border: 1px solid #d0d7de;
+          border-radius: 8px;
+          padding: 12px 16px;
+        }
+        .audit-box h3 { margin: 0 0 8px; font-size: 0.95rem; }
+        #audit-log {
+          margin: 0;
+          padding-left: 18px;
+          font-family: monospace;
+          font-size: 0.85rem;
+          max-height: 160px;
+          overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Admin Account Management</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Account Number</th>
+            <th>Owner Name</th>
+            <th>Current Status</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody id="account-table-body"></tbody>
+    </table>
+
+    <div id="admin-alert" role="alert"></div>
+
+    <div class="audit-box">
+        <h3>Activity / Audit Log</h3>
+        <ul id="audit-log"></ul>
+    </div>
+</div>
+
+<script>
+    const accounts = [
+      { id: "ACC-1001", owner: "John Doe",    status: localStorage.getItem("status_ACC-1001") || "Verified" },
+      { id: "ACC-1002", owner: "Jane Smith",  status: "Unverified" },
+      { id: "ACC-1003", owner: "Bob Wilson",  status: "Suspended" },
+      { id: "ACC-1004", owner: "Alice Brown", status: "Closed" }
+    ];
+
+    // Valid transitions strictly matching the State Transition Matrix
+    const validTransitions = {
+      Unverified: { Verify: "Verified", Close: "Closed" },
+      Verified:   { Suspend: "Suspended", Close: "Closed" },
+      Suspended:  { Appeal: "Verified", Close: "Closed" },
+      Closed:     {} // Terminal state: all transitions blocked
+    };
+
+    const tbody = document.getElementById("account-table-body");
+    const alertBox = document.getElementById("admin-alert");
+    const auditLog = document.getElementById("audit-log");
+
+    function showAlert(msg, isSuccess) {
+      alertBox.textContent = msg;
+      alertBox.className = isSuccess ? "msg-success" : "msg-error";
+      alertBox.style.display = "block";
+    }
+
+    function addLog(entry) {
+      const li = document.createElement("li");
+      li.textContent = `[${new Date().toLocaleTimeString()}] ${entry}`;
+      auditLog.prepend(li);
+    }
+
+    function handleTransition(accountId, action) {
+      const acc = accounts.find(a => a.id === accountId);
+      const nextState = validTransitions[acc.status][action];
+
+      if (!nextState) {
+        const err = `Illegal transition: Cannot ${action} an account in ${acc.status} state.`;
+        showAlert(err, false);
+        addLog(`BLOCKED — ${accountId}: ${action} from ${acc.status}`);
+        return;
+      }
+
+      const prevState = acc.status;
+      acc.status = nextState;
+
+      // Real-time sync with dashboard.html
+      localStorage.setItem("status_" + acc.id, acc.status);
+
+      renderTable();
+      showAlert(`${accountId} transitioned from ${prevState} to ${acc.status}.`, true);
+      addLog(`ALLOWED — ${accountId}: ${prevState} -> ${acc.status} (${action})`);
+    }
+
+    function renderTable() {
+      tbody.innerHTML = "";
+      accounts.forEach(acc => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${acc.id}</strong></td>
+          <td>${acc.owner}</td>
+          <td><span id="status-${acc.id}" class="badge ${acc.status}">${acc.status}</span></td>
+          <td class="actions">
+            <button id="btn-verify-${acc.id}"  class="btn-verify"  onclick="handleTransition('${acc.id}', 'Verify')">Verify</button>
+            <button id="btn-suspend-${acc.id}" class="btn-suspend" onclick="handleTransition('${acc.id}', 'Suspend')">Suspend</button>
+            <button id="btn-appeal-${acc.id}"  class="btn-appeal"  onclick="handleTransition('${acc.id}', 'Appeal')">Appeal</button>
+            <button id="btn-close-${acc.id}"   class="btn-close"   onclick="handleTransition('${acc.id}', 'Close')">Close</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    renderTable();
+</script>
+</body>
+</html>

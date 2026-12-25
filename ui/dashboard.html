@@ -203,22 +203,17 @@
       showMessage("Withdrawal successful", true);
     }
 
-    function handleTransfer() {
-      if (status !== "Verified") {
-        showMessage("Transfer blocked: account is " + status, false);
-        return;
-      }
-      const amt = parseAmount();
-      if (amt === null) return;
+   function handleTransfer() {
+      const val = parseFloat(amountInput.value);
       if (!recipientInput.value.trim()) {
         showMessage("Recipient account number is required", false);
         return;
       }
-      if (amt > balance) {
-        showMessage("Insufficient balance for transfer", false);
+      if (status !== "Verified" || isNaN(val) || val <= 0 || val > balance || val > 1000.00) {
+        showMessage("Transfer failed: Check status, balance, or transfer limit ($1,000.00)", false);
         return;
       }
-      balance -= amt;
+      balance -= val;
       balanceEl.textContent = "$" + balance.toFixed(2);
       showMessage("Transfer successful", true);
     }
@@ -226,6 +221,19 @@
     function handleStatement() {
       showMessage("Statement loaded for Account 123456789 (Balance: $" + balance.toFixed(2) + ")", true);
     }
+
+    // Sync status if Admin updated it in localStorage
+    const syncedStatus = localStorage.getItem("status_ACC-1001");
+    if (syncedStatus) {
+      document.getElementById("state-selector").value = syncedStatus;
+      updateState(syncedStatus);
+    }
+    window.addEventListener("storage", (e) => {
+      if (e.key === "status_ACC-1001" && e.newValue) {
+        document.getElementById("state-selector").value = e.newValue;
+        updateState(e.newValue);
+      }
+    });
   </script>
 </body>
 </html>

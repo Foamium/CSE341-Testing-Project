@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Banking System - Login</title>
+    <style>
+        body {
+          font-family: system-ui, -apple-system, sans-serif;
+          background: #f4f6f8;
+          display: flex;
+          justify-content: center;
+          padding: 50px 16px;
+        }
+        .card {
+          background: #ffffff;
+          border: 1px solid #d0d7de;
+          border-radius: 12px;
+          padding: 24px;
+          width: 360px;
+          box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        }
+        h2 { margin-top: 0; text-align: center; }
+        label { font-weight: 600; font-size: 0.9rem; display: block; margin-top: 12px; }
+        input[type="text"], input[type="password"] {
+          width: 100%;
+          padding: 8px 10px;
+          margin-top: 6px;
+          border: 1px solid #c9d1d9;
+          border-radius: 6px;
+          box-sizing: border-box;
+        }
+        .role-group {
+          display: flex;
+          gap: 16px;
+          margin: 8px 0 16px;
+        }
+        .role-group label {
+          font-weight: 400;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          margin-top: 0;
+          cursor: pointer;
+        }
+        button {
+          width: 100%;
+          padding: 10px;
+          border: none;
+          border-radius: 6px;
+          background: #0969da;
+          color: #fff;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        #login-error {
+          margin-top: 14px;
+          padding: 10px 12px;
+          border-radius: 6px;
+          font-size: 0.9rem;
+          display: none;
+          background: #ffebe9;
+          color: #cf222e;
+          border: 1px solid #ff8182;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h2>System Login</h2>
+
+    <label for="client-id">Client ID:</label>
+    <input id="client-id" type="text" placeholder="e.g. ACC-1001" />
+
+    <label for="password-input">Password / PIN:</label>
+    <input id="password-input" type="password" placeholder="4-8 alphanumeric chars" />
+
+    <label>Select Role:</label>
+    <div class="role-group">
+        <label><input type="radio" name="role" id="role-client" value="Client" /> Client</label>
+        <label><input type="radio" name="role" id="role-admin" value="Administrator" /> Administrator</label>
+    </div>
+
+    <button id="btn-login" onclick="handleLogin()">Login</button>
+
+    <div id="login-error" role="alert"></div>
+</div>
+
+<script>
+    function showError(msg) {
+      const errBox = document.getElementById("login-error");
+      errBox.textContent = msg;
+      errBox.style.display = "block";
+    }
+
+    function handleLogin() {
+      const clientId = document.getElementById("client-id").value.trim();
+      const password = document.getElementById("password-input").value;
+      const selectedRole = document.querySelector('input[name="role"]:checked');
+
+      // 1. Client ID validation
+      if (!clientId) {
+        showError("Client ID cannot be blank.");
+        return;
+      }
+      if (!/^ACC-\d{4}$/.test(clientId)) {
+        showError("Invalid format. Expected format: ACC-XXXX.");
+        return;
+      }
+
+      // 2. Password / PIN validation
+      if (password.length < 4) {
+        showError("Password must be at least 4 characters long.");
+        return;
+      }
+      if (password.length > 8) {
+        showError("Password cannot exceed 8 characters.");
+        return;
+      }
+      if (!/^[a-zA-Z0-9]+$/.test(password)) {
+        showError("Password must contain alphanumeric characters only.");
+        return;
+      }
+
+      // 3. Role selection validation
+      if (!selectedRole) {
+        showError("Please select a user role.");
+        return;
+      }
+
+      // Store active session & route
+      localStorage.setItem("activeClientId", clientId);
+      localStorage.setItem("activeRole", selectedRole.value);
+
+      if (selectedRole.value === "Client") {
+        window.location.href = "dashboard.html";
+      } else {
+        window.location.href = "admin.html";
+      }
+    }
+</script>
+</body>
+</html>
