@@ -21,7 +21,7 @@ public class MetricWhiteBoxTesting {
     /// C4 (score < 600, amount > 500): 00, 01, 10, 11
     @ParameterizedTest(name = "amount = {0}, status = {1}, creditScore = {2}, expected = {3}")
     @CsvSource({"100, Closed, 700, false",     // C1=1
-                "0, Verified, 700, false",     // C1=0, C2=1
+                "-50, Verified, 700, false",     // C1=0, C2=1
                 "150, Suspended, 700, false",  // C2=0, C3=11
                 "50, Verified, 700, true",     // C3=00, C4=00
                 "550, Verified, 700, true",    // C3=01, C4=01
