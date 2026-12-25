@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Client Account Dashboard</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #d0d7de;
+      border-radius: 12px;
+      padding: 24px;
+      width: 380px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    }
+    h2 { margin-top: 0; text-align: center; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+    }
+    .Verified  { background: #dafbe1; color: #1a7f37; }
+    .Suspended { background: #fff8c5; color: #9a6700; }
+    .Closed    { background: #ffebe9; color: #cf222e; }
+    .Unverified{ background: #eaeef2; color: #57606a; }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      margin: 6px 0 12px;
+      border: 1px solid #c9d1d9;
+      border-radius: 6px;
+      box-sizing: border-box;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      background: #0969da;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #afb8c1;
+      cursor: not-allowed;
+    }
+    #notification-box {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .msg-success { background: #dafbe1; color: #1a7f37; border: 1px solid #4ac26b; }
+    .msg-error   { background: #ffebe9; color: #cf222e; border: 1px solid #ff8182; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Client Account</h2>
+
+    <div class="row">
+      <span>Client Name:</span>
+      <strong id="client-name">John Doe</strong>
+    </div>
+    <div class="row">
+      <span>Account Number:</span>
+      <strong id="account-number">123456789</strong>
+    </div>
+    <div class="row">
+      <span>Balance:</span>
+      <strong id="balance-value">$1000.00</strong>
+    </div>
+    <div class="row">
+      <span>Status:</span>
+      <span id="status-label" class="badge Verified">Verified</span>
+    </div>
+
+    <!-- Test Harness Control: Switch Account State -->
+    <label for="state-selector">Simulate Account State:</label>
+    <select id="state-selector" onchange="updateState(this.value)">
+      <option value="Verified" selected>Verified</option>
+      <option value="Suspended">Suspended</option>
+      <option value="Closed">Closed</option>
+      <option value="Unverified">Unverified</option>
+    </select>
+
+    <label for="amount-input">Transaction Amount ($):</label>
+    <input id="amount-input" type="number" step="0.01" placeholder="Enter amount" />
+
+    <label for="recipient-input">Recipient Account (for Transfer):</label>
+    <input id="recipient-input" type="text" placeholder="e.g. 987654321" />
+
+    <div class="btn-grid">
+      <button id="btn-deposit" onclick="handleDeposit()">Deposit</button>
+      <button id="btn-withdraw" onclick="handleWithdraw()">Withdraw</button>
+      <button id="btn-transfer" onclick="handleTransfer()">Transfer</button>
+      <button id="btn-statement" onclick="handleStatement()">View Statement</button>
+    </div>
+
+    <div id="notification-box" role="alert"></div>
+  </div>
+
+  <script>
+    let balance = 1000.00;
+    let status = "Verified";
+
+    const balanceEl = document.getElementById("balance-value");
+    const statusEl = document.getElementById("status-label");
+    const amountInput = document.getElementById("amount-input");
+    const recipientInput = document.getElementById("recipient-input");
+    const notifyBox = document.getElementById("notification-box");
+
+    const btnDeposit = document.getElementById("btn-deposit");
+    const btnWithdraw = document.getElementById("btn-withdraw");
+    const btnTransfer = document.getElementById("btn-transfer");
+    const btnStatement = document.getElementById("btn-statement");
+
+    function showMessage(text, isSuccess) {
+      notifyBox.textContent = text;
+      notifyBox.className = isSuccess ? "msg-success" : "msg-error";
+      notifyBox.style.display = "block";
+    }
+
+    function updateState(newStatus) {
+      status = newStatus;
+      statusEl.textContent = status;
+      statusEl.className = "badge " + status;
+
+      // State-dependent button rules matching the project spec
+      if (status === "Verified") {
+        btnDeposit.disabled = false;
+        btnWithdraw.disabled = false;
+        btnTransfer.disabled = false;
+        btnStatement.disabled = false;
+      } else if (status === "Suspended") {
+        btnDeposit.disabled = false;
+        btnWithdraw.disabled = true;
+        btnTransfer.disabled = true;
+        btnStatement.disabled = false;
+      } else if (status === "Closed" || status === "Unverified") {
+        btnDeposit.disabled = true;
+        btnWithdraw.disabled = true;
+        btnTransfer.disabled = true;
+        btnStatement.disabled = false;
+      }
+      showMessage("Account status changed to " + status, true);
+    }
+
+    function parseAmount() {
+      const val = parseFloat(amountInput.value);
+      if (isNaN(val) || val <= 0) {
+        showMessage("Invalid amount: enter a value greater than 0", false);
+        return null;
+      }
+      return val;
+    }
+
+    function handleDeposit() {
+      if (status === "Closed" || status === "Unverified") {
+        showMessage("Deposit blocked: account is " + status, false);
+        return;
+      }
+      const amt = parseAmount();
+      if (amt === null) return;
+      balance += amt;
+      balanceEl.textContent = "$" + balance.toFixed(2);
+      showMessage("Deposit successful", true);
+    }
+
+    function handleWithdraw() {
+      if (status !== "Verified") {
+        showMessage("Withdrawal blocked: account is " + status, false);
+        return;
+      }
+      const amt = parseAmount();
+      if (amt === null) return;
+      if (amt > balance) {
+        showMessage("Insufficient balance", false);
+        return;
+      }
+      balance -= amt;
+      balanceEl.textContent = "$" + balance.toFixed(2);
+      showMessage("Withdrawal successful", true);
+    }
+
+    function handleTransfer() {
+      if (status !== "Verified") {
+        showMessage("Transfer blocked: account is " + status, false);
+        return;
+      }
+      const amt = parseAmount();
+      if (amt === null) return;
+      if (!recipientInput.value.trim()) {
+        showMessage("Recipient account number is required", false);
+        return;
+      }
+      if (amt > balance) {
+        showMessage("Insufficient balance for transfer", false);
+        return;
+      }
+      balance -= amt;
+      balanceEl.textContent = "$" + balance.toFixed(2);
+      showMessage("Transfer successful", true);
+    }
+
+    function handleStatement() {
+      showMessage("Statement loaded for Account 123456789 (Balance: $" + balance.toFixed(2) + ")", true);
+    }
+  </script>
+</body>
+</html>
