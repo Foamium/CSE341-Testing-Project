@@ -192,4 +192,21 @@ class TransactionProcessor {
         }
         return true;
     }
+    // TDD Task
+    public static boolean checkCreditScore(int creditScore, double amount, String accountStatus){
+        if (accountStatus.equals("Closed") || accountStatus.equals("Suspended")){
+            return false;
+        }
+        if (amount <= 0) {
+            throw new IllegalArgumentException("Invalid amount. Amount must be positive.");
+        }
+        if (creditScore < 300 || creditScore > 850) {
+            throw new IllegalArgumentException("Invalid credit score. Score must be between 300 and 850.");
+        }
+        if (creditScore < 600 && amount > 500) {
+            System.out.println("Transaction denied: Credit score below 600 threshold for high-value requests.");
+            return false;
+        }
+        return true;
+    }
 }
