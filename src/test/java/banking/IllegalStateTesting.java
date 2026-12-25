@@ -1,4 +1,5 @@
-import org.example.Account;
+package banking;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -33,7 +34,7 @@ public class IllegalStateTesting {
         );
     }
 
-    @Test /// Testing invalid transitions in the state diagram
+    @Test // Testing invalid transitions in the state diagram
     void suspendedStateActionsTest() {
         Account suspendedAccount = new Account("AN-01", 1000, "Suspended");
         Account otherAccount = new Account("AN-02", 1000, "Verified");
@@ -59,7 +60,7 @@ public class IllegalStateTesting {
         assertEquals(status, account.getStatus());
     }
 
-    @Test /// Testing that closed account can't force be reopened
+    @Test // Testing that closed account can't force be reopened
     void closedAccountCannotBeReopenedTest(){
         Account closed = new Account("AN_01", 1000, "Closed");
 
